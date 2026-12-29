@@ -1,0 +1,23 @@
+services:
+  evidencelens:
+    build: .
+    ports:
+      - "127.0.0.1:8001:8000"
+    environment:
+      EVIDENCE_DB: /data/evidencelens.db
+      EVIDENCE_API_KEY: ${EVIDENCE_API_KEY:-}
+      OLLAMA_URL: ${DOCKER_OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text}
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
+      COMPATIBLE_API_BASE: ${COMPATIBLE_API_BASE:-}
+      COMPATIBLE_API_KEY: ${COMPATIBLE_API_KEY:-}
+      COMPATIBLE_CHAT_MODEL: ${COMPATIBLE_CHAT_MODEL:-}
+      COMPATIBLE_EMBED_MODEL: ${COMPATIBLE_EMBED_MODEL:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - evidence_data:/data
+    restart: unless-stopped
+volumes:
+  evidence_data:

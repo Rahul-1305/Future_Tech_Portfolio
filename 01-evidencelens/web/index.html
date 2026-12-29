@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvidenceLens — Knowledge workspace</title>
+<link rel="stylesheet" href="/assets/styles.css">
+<script defer src="/assets/app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">E</div><div><strong>EvidenceLens</strong><span>Knowledge workspace</span></div></div>
+    <div class="workspace-switch"><label for="collection">COLLECTION</label><select id="collection"></select><div class="workspace-actions"><button id="newCollection" class="small-link">+ New collection</button><button id="deleteCollection" class="small-link danger-link" hidden>Delete</button></div></div>
+    <nav aria-label="Workspace navigation">
+      <button class="nav-btn active" data-view="ask"><span class="nav-icon">⌕</span> Ask questions</button>
+      <button class="nav-btn" data-view="library"><span class="nav-icon">▤</span> Document library <span class="nav-count" id="navDocs">0</span></button>
+      <button class="nav-btn" data-view="evaluation"><span class="nav-icon">▥</span> Evaluation</button>
+    </nav>
+    <section class="recent"><div class="section-label">RECENT QUESTIONS <button class="clear-btn" id="clearHistory" title="Clear saved questions">Clear</button></div><div id="historyList" class="history-list"><p>No saved questions yet.</p></div></section>
+    <div class="sidebar-bottom"><div class="status-dot"></div><span id="connection">Connecting…</span><a href="/docs" target="_blank" rel="noopener">API ↗</a></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar"><div><span class="crumb" id="collectionLabel">Workspace</span><span class="crumb-sep">/</span><strong id="viewLabel">Ask questions</strong></div><div class="top-controls"><span class="top-stat" id="topStat">0 documents</span><button id="settingsToggle" class="outline-btn">Retrieval settings</button></div></header>
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <section class="view ask-view" id="askView">
+      <div class="ask-layout">
+        <div class="conversation">
+          <div class="conversation-scroll" id="conversationScroll">
+            <div id="welcome" class="welcome">
+              <div class="welcome-mark" aria-hidden="true">⌕</div><h1>Ask your documents.</h1>
+              <p>Search your knowledge base and inspect the sources behind each answer.</p>
+              <div class="empty-state" id="emptyState"><span>Start with the example knowledge base or upload your own files.</span><div><button class="primary-btn" id="loadDemo">Load example documents</button><button class="outline-btn" id="uploadShortcut">Upload files</button></div></div>
+              <div class="suggested" id="suggestions" hidden><div class="small-heading">TRY A QUESTION</div>
+                <button class="question-chip">How quickly should severity 1 incidents be acknowledged?<span>↗</span></button>
+                <button class="question-chip">How long are application logs retained?<span>↗</span></button>
+                <button class="question-chip">What is the annual learning allowance?<span>↗</span></button>
+              </div>
+            </div>
+            <div id="answerPane" class="answer-pane" hidden>
+              <div class="question-row"><div class="avatar user-avatar">Q</div><div><div class="meta-label">YOUR QUESTION</div><h2 id="questionText"></h2></div></div>
+              <div class="answer-card"><div class="answer-heading"><div class="avatar assistant-avatar">E</div><div><strong>EvidenceLens</strong><div class="meta-label" id="answerMode"></div></div></div>
+              <div id="answerText" class="answer-text" aria-live="polite"></div>
+              <div id="answerFooter" class="answer-footer" hidden><div class="trace" id="trace"></div><div class="feedback"><button class="text-btn" id="copyAnswer">Copy answer</button><button class="text-btn" id="helpful">Helpful ↑</button><button class="text-btn" id="unhelpful">Not helpful ↓</button></div></div></div>
+            </div>
+          </div>
+          <form class="composer" id="askForm"><label class="sr-only" for="question">Ask a question</label><textarea id="question" required minlength="3" maxlength="1200" placeholder="Ask a question about your documents…" rows="2"></textarea><div class="composer-actions"><div class="composer-info"><span class="model-pill" id="modePill">Extractive · Hybrid search</span><label class="check-label"><input type="checkbox" id="saveHistory" checked> Save history</label></div><button id="sendQuestion" class="primary-btn" type="submit">Ask <span aria-hidden="true">↑</span></button></div></form>
+          <div class="composer-note">Each question is independent. Check source passages before relying on an answer.</div>
+        </div>
+        <aside class="evidence-panel" id="evidencePanel"><div class="panel-head"><div><h2>Evidence</h2><p id="evidenceSubtitle">Retrieved source passages</p></div><span class="num-badge" id="sourceCount">0</span></div><div id="sourceList" class="source-list"><div class="source-empty"><div class="evidence-symbol">▤</div><p>Sources appear here after you ask a question.</p></div></div></aside>
+      </div>
+    </section>
+
+    <section class="view library-view" id="libraryView" hidden>
+      <div class="page-heading"><div><h1>Document library</h1><p>Manage the documents and passages available for search.</p></div><div class="page-actions"><button id="addText" class="outline-btn">Add text</button><button id="uploadButton" class="primary-btn">+ Upload documents</button></div></div>
+      <div class="stat-grid"><div class="stat-card"><span>Documents</span><strong id="docCount">0</strong></div><div class="stat-card"><span>Indexed chunks</span><strong id="chunkCount">0</strong></div><div class="stat-card"><span>Saved questions</span><strong id="questionCount">0</strong></div><div class="stat-card"><span>Helpful responses</span><strong id="helpfulCount">0</strong></div></div>
+      <div class="library-toolbar"><label class="sr-only" for="docSearch">Filter documents</label><input id="docSearch" type="search" placeholder="Search documents…"><button id="demoLibrary" class="text-btn">Load example documents</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Document</th><th>Format</th><th>Chunks</th><th>Version</th><th>Actions</th></tr></thead><tbody id="docTable"></tbody></table><div class="table-empty" id="docEmpty">No documents indexed. Upload a PDF, DOCX, TXT or Markdown file.</div></div>
+      <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Upload documents"><strong>Drop documents here</strong><span>PDF, DOCX, TXT, Markdown · up to 8 MiB each</span></div>
+      <input id="fileInput" type="file" accept=".pdf,.docx,.txt,.md" multiple hidden>
+      <input id="replaceInput" type="file" accept=".pdf,.docx,.txt,.md" hidden>
+    </section>
+
+    <section class="view evaluation-view" id="evaluationView" hidden>
+      <div class="page-heading"><div><h1>Retrieval evaluation</h1><p>Compare baseline and hybrid retrieval on a reproducible synthetic benchmark.</p></div><div class="page-actions"><select id="evalDataset" aria-label="Benchmark suite"><option value="development">Development (40)</option><option value="transfer">Transfer (12)</option></select><button class="outline-btn" id="downloadReport" disabled>Export JSON</button><button class="primary-btn" id="runBenchmark">Run benchmark</button></div></div>
+      <div id="evalSummary" class="eval-summary"></div><div class="benchmark-grid" id="benchmarkGrid"></div>
+      <div class="eval-heading"><h2>Case results</h2><label class="check-label"><input id="failOnly" type="checkbox"> Show failures only</label><select id="evalMode" aria-label="Retrieval mode"></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Case</th><th>Question / answer</th><th>Expected</th><th>Rank</th><th>Result</th></tr></thead><tbody id="evalRows"></tbody></table><div id="evalEmpty" class="table-empty">Run the benchmark to display case-level results.</div></div>
+      <p class="footnote">The development suite contains 40 cases, including paraphrases and near misses. The transfer suite uses 12 questions on a different synthetic corpus. Neither is a real-world LLM quality claim.</p>
+    </section>
+  </main>
+</div>
+
+<dialog id="settingsDialog" class="modal">
+  <form method="dialog" class="modal-head"><div><h2>Retrieval settings</h2><p>Choose the search and answer pipeline.</p></div><button value="cancel" class="icon-btn" aria-label="Close">×</button></form>
+  <div class="modal-body">
+    <label for="retrieval">Search method</label><select id="retrieval"><option value="hybrid_local">Local hybrid (BM25 + character similarity)</option><option value="bm25">BM25 keyword baseline</option><option value="hybrid_dense">Dense hybrid (BM25 + model embeddings)</option></select>
+    <label for="generation">Answer method</label><select id="generation"><option value="extractive">Extractive — exact source text</option><option value="llm">LLM — grounded synthesis</option></select>
+    <label for="provider">Model provider</label><select id="provider"><option value="ollama">Ollama (local, requires setup)</option></select>
+    <label for="topK">Retrieved chunks <span id="topKValue">5</span></label><input id="topK" type="range" min="1" max="10" value="5">
+    <button class="outline-btn" type="button" id="checkProvider">Test selected model provider</button><button class="outline-btn" type="button" id="clearCache">Clear collection embedding cache</button><p class="hint" id="providerHint">Extractive and local hybrid modes work without an API key.</p>
+    <form method="dialog"><button class="primary-btn full" value="save">Done</button></form>
+  </div>
+</dialog>
+<dialog id="textDialog" class="modal">
+  <form method="dialog" class="modal-head"><div><h2 id="textDialogTitle">Index text</h2><p>Use Markdown headings to preserve sections.</p></div><button value="cancel" class="icon-btn" aria-label="Close">×</button></form>
+  <form id="textForm" class="modal-body"><label for="docTitle">Document title</label><input id="docTitle" required maxlength="160"><label for="docText">Text or Markdown</label><textarea id="docText" rows="11" required minlength="20" maxlength="350000" placeholder="# Section title&#10;Document contents"></textarea><button id="textSubmit" class="primary-btn full">Index document</button></form>
+</dialog>
+<dialog id="docDialog" class="modal document-modal">
+  <form method="dialog" class="modal-head"><div><h2 id="previewTitle">Document</h2><p id="previewMeta"></p></div><button value="cancel" class="icon-btn" aria-label="Close">×</button></form><div id="previewBody" class="modal-body preview-body"></div>
+</dialog>
+<dialog id="authDialog" class="modal">
+  <div class="modal-head"><div><h2>Unlock workspace</h2><p>Enter the server-configured API key.</p></div></div>
+  <form id="authForm" class="modal-body"><label for="apiKey">API key</label><input id="apiKey" type="password" required autocomplete="off"><p id="authError" class="error-text"></p><button class="primary-btn full">Unlock</button></form>
+</dialog>
+</body></html>

@@ -1,0 +1,14 @@
+[
+ {"id":"T01","question":"When do temporary visitor badges expire?","source":"Facilities access procedure","expected":"same business day","category":"direct"},
+ {"id":"T02","question":"Who escorts visitors in restricted areas?","source":"Facilities access procedure","expected":"staff sponsor","category":"paraphrase"},
+ {"id":"T03","question":"How often are standard laptops refreshed?","source":"Hardware lifecycle standard","expected":"four years","category":"paraphrase"},
+ {"id":"T04","question":"When must departing employees return assigned laptops?","source":"Hardware lifecycle standard","expected":"last working day","category":"direct"},
+ {"id":"T05","question":"How much is the monthly public transportation subsidy?","source":"Office sustainability plan","expected":"25 USD","category":"paraphrase"},
+ {"id":"T06","question":"What is the premium service availability target?","source":"Service availability agreement","expected":"99.9 percent","category":"direct"},
+ {"id":"T07","question":"How much advance notice is required for planned maintenance?","source":"Service availability agreement","expected":"48 hours","category":"paraphrase"},
+ {"id":"T08","question":"How many times a year is product documentation audited?","source":"Product documentation guide","expected":"twice per year","category":"paraphrase"},
+ {"id":"T09","question":"How much is the visitor parking fee?","source":null,"expected":null,"category":"near_miss"},
+ {"id":"T10","question":"Which laptop manufacturer is approved?","source":null,"expected":null,"category":"near_miss"},
+ {"id":"T11","question":"What is the standard service availability target?","source":null,"expected":null,"category":"near_miss"},
+ {"id":"T12","question":"What is the fee charged for a late documentation audit?","source":null,"expected":null,"category":"near_miss"}
+]
